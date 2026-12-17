@@ -396,6 +396,37 @@ class Panel(Gtk.Window):
         fields.add(hint)
         self.manual = check("Приостановить обои", cfg.get("ManualPause") == "true")
         self.mute = check("Без звука", cfg.get("MuteAudio") == "true")
+        extra = Gtk.Expander(label="Громкость, скорость и пауза")
+        options = stack()
+        extra.add(options)
+        self.right.add(extra)
+        self.numeric = {}
+        for key, title, low, high, step in (
+            ("Volume", "Громкость, %", 0, 100, 1),
+            ("Speed", "Скорость, ×", 0.1, 16, 0.1),
+            ("ResumeTime", "Задержка запуска, мс", 1, 60000, 50),
+        ):
+            if key not in cfg or (p["kind"] == "web" and key != "ResumeTime"):
+                continue
+            row = stack(False)
+            row.pack_start(label(title), True, True, 0)
+            field = Gtk.SpinButton.new_with_range(low, high, step)
+            field.set_value(float(cfg[key]))
+            self.numeric[key] = field
+            row.add(field)
+            options.add(row)
+        self.flags = {}
+        for key, title in (
+            ("MouseInput", "Реакция на мышь"),
+            ("PauseOnGamemode", "Пауза при GameMode"),
+            ("PauseOnBatPower", "Пауза при работе от батареи"),
+        ):
+            if key not in cfg or (key == "MouseInput" and p["kind"] == "video"):
+                continue
+            field = Gtk.CheckButton.new_with_label(title)
+            field.set_active(cfg[key] == "true")
+            self.flags[key] = field
+            options.add(field)
         self.scale = combo(
             ["Вписать", "Заполнить экран", "Растянуть"], int(cfg.get("DisplayMode", 1))
         )
@@ -488,6 +519,17 @@ class Panel(Gtk.Window):
             if p["id"] != self.cfg.get("WallpaperWorkShopId"):
                 values["RandomizeWallpaper"] = False
             i = self.target()
+            for key, field in self.numeric.items():
+                value = (
+                    round(field.get_value(), 1)
+                    if key == "Speed"
+                    else field.get_value_as_int()
+                )
+                if value != float(self.cfg[key]):
+                    values[key] = int(value) if value == int(value) else value
+            for key, field in self.flags.items():
+                if field.get_active() != (self.cfg[key] == "true"):
+                    values[key] = field.get_active()
             for key, entry in self.rules.items():
                 if key in self.cfg:
                     values[key] = entry.get_text().strip()
