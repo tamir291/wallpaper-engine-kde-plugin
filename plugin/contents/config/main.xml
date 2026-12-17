@@ -35,6 +35,8 @@
       <default>false</default>
     </entry>
     <entry name="LayerSettings" type="String"><default>{}</default></entry>
+    <entry name="PauseApps" type="String"><default></default></entry>
+    <entry name="IgnoreApps" type="String"><default></default></entry>
     <entry name="ManualPause" type="Bool"><default>false</default></entry>
     <entry name="PauseMode" type="Int">
       <label>Video Pause mode</label>

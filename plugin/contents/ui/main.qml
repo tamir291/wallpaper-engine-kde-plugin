@@ -264,6 +264,8 @@ Rectangle {
         screenGeometry: wallpaper.parent.screenGeometry
         filterByScreen: wallpaper.configuration.PauseFilterByScreen
         modePlay: wallpaper.configuration.PauseMode
+        pauseApps: wallpaper.configuration.PauseApps || ""
+        ignoreApps: wallpaper.configuration.IgnoreApps || ""
         resumeTime: wallpaper.configuration.ResumeTime
     }
 

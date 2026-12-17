@@ -372,6 +372,28 @@ class Panel(Gtk.Window):
         self.local = check(
             "Только окна этого монитора", cfg.get("PauseFilterByScreen") == "true"
         )
+        rules = Gtk.Expander(label="Правила для приложений")
+        fields = stack()
+        rules.add(fields)
+        self.right.add(rules)
+        self.rules = {}
+        for key, title in (
+            ("PauseApps", "Пауза даже в оконном режиме"),
+            ("IgnoreApps", "Игнорировать при автопаузе"),
+        ):
+            entry = Gtk.Entry()
+            entry.set_placeholder_text("Например, firefox, org.kde.konsole")
+            entry.set_text(cfg.get(key, ""))
+            fields.add(label(title))
+            fields.add(entry)
+            self.rules[key] = entry
+        hint = Gtk.Label(
+            label="Имена или ID приложений через запятую. Свёрнутые окна пропускаются. Исключения имеют приоритет.",
+            xalign=0,
+        )
+        hint.set_line_wrap(True)
+        hint.set_max_width_chars(32)
+        fields.add(hint)
         self.manual = check("Приостановить обои", cfg.get("ManualPause") == "true")
         self.mute = check("Без звука", cfg.get("MuteAudio") == "true")
         self.scale = combo(
@@ -466,6 +488,9 @@ class Panel(Gtk.Window):
             if p["id"] != self.cfg.get("WallpaperWorkShopId"):
                 values["RandomizeWallpaper"] = False
             i = self.target()
+            for key, entry in self.rules.items():
+                if key in self.cfg:
+                    values[key] = entry.get_text().strip()
             save(i, values)
             self.cfg = config(i)
             self.playlist_button.set_label(

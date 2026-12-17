@@ -1,4 +1,5 @@
 import QtQuick 2.5
+import "js/window-rules.mjs" as Rules
 import QtQuick.Controls 2.0
 import QtQuick.Layouts 1.2
 import QtQuick.Window 2.1
@@ -68,6 +69,12 @@ Item {
     property alias filterByScreen: tasksModel.filterByScreen
     property alias resumeTime: playTimer.interval
     property int modePlay
+    property string pauseApps
+    property string ignoreApps
+    onModePlayChanged: updateWindowsinfo()
+    onPauseAppsChanged: updateWindowsinfo()
+    onIgnoreAppsChanged: updateWindowsinfo()
+    Component.onCompleted: updateWindowsinfo()
 
     // ---
     readonly property bool reqPause: _reqPause
@@ -200,7 +207,7 @@ Item {
         triggerTimer.start();
     }
     function _updateWindowsinfo() {
-        if(modePlay === Common.PauseMode.Never) {
+        if(modePlay === Common.PauseMode.Never && !pauseApps.trim()) {
             playBy(true);
             return;
         }
@@ -222,7 +229,19 @@ Item {
             // true when model don't have activities info
             return true;
         }, taskFilter.filter(basefilters));
-        const notMinWModel = taskFilter.filter({IsMinimized: false}, baseWModel);
+        const visibleWindows = taskFilter.filter({IsMinimized: false}, baseWModel);
+        const forced = Rules.parseList(pauseApps);
+        const ignored = Rules.parseList(ignoreApps);
+        let forcePause = false;
+        const notMinWModel = taskFilter.filterCallback(get => {
+            const action = Rules.action(get("AppId"), get("AppName"), forced, ignored);
+            if (action === "pause") forcePause = true;
+            return action !== "ignore";
+        }, visibleWindows);
+        if (forcePause) {
+            pause();
+            return;
+        }
 
         // can simply skip when "activity != currentActivity", but use full filter
         //const notMinWModel = filterTaskModel(tasksModel, Object.assign({IsMinimized: false}, basefilters)).filter();
