@@ -125,7 +125,7 @@ Rectangle {
     property bool   pauseOnGamemode: wallpaper.configuration.PauseOnGamemode
 
     // auto pause
-    property bool   ok: !ttyMonitor.sleeping && !windowModel.reqPause && !powerSource.reqPause && !(gamemodeLoader.item ? gamemodeLoader.item.reqPause : false)
+    property bool   ok: !wallpaper.configuration.ManualPause && !ttyMonitor.sleeping && !windowModel.reqPause && !powerSource.reqPause && !(gamemodeLoader.item ? gamemodeLoader.item.reqPause : false)
 
     // login1 PrepareForSleep is independent of the other pause reasons.
     TTYSwitchMonitor {
@@ -148,6 +148,7 @@ Rectangle {
 
     property var customConf: Common.loadCustomConf(wallpaper.configuration.CustomConf)
 
+    readonly property string layerSettings: wallpaper.configuration.LayerSettings || "{}"
     property string wallpaperPath
     property string wallpaperType
 

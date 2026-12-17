@@ -3,4 +3,5 @@ plugin WallpaperEngineKde
 classname PluginInfo
 classname MouseGrabber
 classname SceneViewer
+classname TerminalMetrics
 classname Mpv

@@ -57,6 +57,10 @@ Item {
 
     // No promise here, the callers bind the map straight into properties
     function detect_steam(configuredLibrary) {
-        return fileHelper.detectSteam(configuredLibrary || '');
+        const paths = fileHelper.detectSteam(configuredLibrary || '');
+        const local = "we-native/projects";
+        if (fileHelper.localExists(local))
+            paths.projectDirs = (paths.projectDirs || []).concat([fileHelper.localData(local)]);
+        return paths;
     }
 }

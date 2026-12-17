@@ -279,6 +279,7 @@ QtObject {
             favor: new Set()
         };
         try {
+            if (!data) return conf;
             const jsonStr = Qt.atob(data);
             Object.assign(conf, Utils.parseJson(jsonStr));
             conf.favor = new Set(conf.favor);

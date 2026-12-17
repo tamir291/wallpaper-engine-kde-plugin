@@ -104,7 +104,12 @@ inline std::string LoadGlslInclude(fs::VFS& vfs, const std::string& input) {
         auto includeName = lineStr.substr(inP, inE - inP);
         auto includeSrc  = fs::GetFileContent(vfs, "/assets/shaders/" + includeName);
         output.append("\n//-----include " + includeName + "\n");
+        // This include is lifted out of its conditional by PreShaderSrc.
+        // Without the guard, disabled soft blending still uses a depth sampler.
+        const bool soft = includeName == "common_softblending.h";
+        if (soft) output.append("#if SOFTBLENDING\n");
         output.append(LoadGlslInclude(vfs, includeSrc));
+        if (soft) output.append("\n#endif\n");
         output.append("\n//-----include end\n");
 
         pos = lineEnd;
@@ -388,6 +393,12 @@ bool Preprocess(WPShaderUnit& unit, const Combos& combos) {
         return false;
     }
 
+    // Macro-expanded varyings can carry a component selector in their declaration.
+    // Normalize only the declaration, before collecting stage inputs and outputs.
+    static const std::regex io_swizzle(
+        R"((^[ \t]*(?:in|out)[ \t]+vec[234][ \t]+[A-Za-z_]\w*)\.[xyzw]{1,4}([ \t]*;))",
+        std::regex::multiline);
+    res = std::regex_replace(res, io_swizzle, "$1$2");
     auto& process_info = unit.preprocess_info;
     process_info       = {};
     // (?:^|\s) lets us match "out vec2 foo;" at column 0 (no qualifier) as well as
@@ -524,7 +535,8 @@ public:
                 RewriteCall(i);
             } else if (word == "(") {
                 RewriteComparison(i);
-            } else if (word == "?" && i > 1 && IsNumber(Text(i - 1)) &&
+            } else if (word == "?" && i > 1 &&
+                       (IsNumber(Text(i - 1)) || TypeOf(Text(i - 1)) == "float") &&
                        (Text(i - 2) == "=" || Text(i - 2) == "(" || Text(i - 2) == "," ||
                         Text(i - 2) == "return" || Text(i - 2) == "?" || Text(i - 2) == ":")) {
                 Wrap(i - 1, i, "bool");
@@ -1151,6 +1163,16 @@ bool WPShaderParser::CompileToSpv(std::string_view scene_id, std::span<WPShaderU
                                             : VaryingTypes {};
             unit.src = FixImplicitConversions(unit.src, unit.stage, vertex_outputs);
 
+            // Frame Builder declares an unused fragment scalar with the same
+            // name as the vertex resolution vector. Keep the active declaration.
+            if (unit.stage == ShaderType::FRAGMENT && i > 0 &&
+                units[i - 1].src.find("uniform vec2 u_refResolution;") != std::string::npos) {
+                constexpr std::string_view decl = "uniform float u_refResolution;";
+                const auto pos = unit.src.find(decl);
+                if (pos != std::string::npos && unit.src.find("u_refResolution") == pos + 14 &&
+                    unit.src.find("u_refResolution", pos + decl.size()) == std::string::npos)
+                    unit.src.erase(pos, decl.size());
+            }
             vunit.src   = unit.src;
             vunit.stage = ToGLSL(unit.stage);
         }

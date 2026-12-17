@@ -190,6 +190,8 @@ void main() {
     if (ratio < threshold) ++counter;
     ratio *= (ratio < threshold) * 6.0;
     float value = 1 ? ratio : 0.0;
+    float outside = 1.0, inside = 0.0;
+    value = outside ? value : inside;
     gl_FragColor = vec4(value + float(counter));
 }
 )"));

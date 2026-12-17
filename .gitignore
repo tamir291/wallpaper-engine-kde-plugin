@@ -18,3 +18,6 @@ build
 .cache
 cmake-build-debug
 build-*
+
+/stage/
+__pycache__/

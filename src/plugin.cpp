@@ -1,12 +1,13 @@
+#include "MpvBackend.hpp"
 #include <QQmlExtensionPlugin>
 #include <QQmlEngine>
 #include <array>
-#include "MpvBackend.hpp"
 #include "SceneBackend.hpp"
 #include "MouseGrabber.hpp"
 #include "TTYSwitchMonitor.hpp"
 #include "PluginInfo.hpp"
 #include "FileHelper.hpp"
+#include "TerminalMetrics.hpp"
 #include "GamemodeMonitor.hpp"
 #include "WallpaperSyncBus.hpp"
 #include "WallpaperEngineFollower.hpp"
@@ -28,6 +29,7 @@ public:
         qmlRegisterType<mpv::MpvObject>(uri, WPVer[0], WPVer[1], "Mpv");
         qmlRegisterType<wekde::TTYSwitchMonitor>(uri, WPVer[0], WPVer[1], "TTYSwitchMonitor");
         qmlRegisterType<wekde::FileHelper>(uri, WPVer[0], WPVer[1], "FileHelper");
+        qmlRegisterType<TerminalMetrics>(uri, WPVer[0], WPVer[1], "TerminalMetrics");
         qmlRegisterType<wekde::GamemodeMonitor>(uri, WPVer[0], WPVer[1], "GamemodeMonitor");
         qmlRegisterType<wekde::WallpaperSyncBus>(uri, WPVer[0], WPVer[1], "WallpaperSyncBus");
         qmlRegisterType<wekde::WallpaperEngineFollower>(

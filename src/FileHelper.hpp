@@ -1,5 +1,7 @@
 #pragma once
 #include <QObject>
+#include <QStandardPaths>
+#include <QFileInfo>
 #include <QString>
 #include <QStringList>
 #include <QVariantMap>
@@ -14,6 +16,13 @@ class FileHelper : public QObject {
 public:
     explicit FileHelper(QObject* parent = nullptr);
     virtual ~FileHelper();
+
+    Q_INVOKABLE QString localData(const QString& path) const {
+        return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/" + path;
+    }
+    Q_INVOKABLE bool localExists(const QString& path) const {
+        return QFileInfo::exists(localData(path));
+    }
 
     // File operations
     Q_INVOKABLE QByteArray  readFile(const QString& path);

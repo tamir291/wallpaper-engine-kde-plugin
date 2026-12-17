@@ -48,6 +48,8 @@ Item{
     }
     MediaPlayer {
         id: player
+        onPlaybackStateChanged: console.info("WE KDE: video playback", playbackState)
+        onErrorOccurred: (error, message) => console.warn("WE KDE: video error", message)
         loops: MediaPlayer.Infinite
         playbackRate: background.speed
         videoOutput: videoView

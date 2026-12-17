@@ -8,7 +8,21 @@ Item{
     property alias source: player.source
     property string assets: "assets"
     property int displayMode: background.displayMode
-    property string userPropsJson: background.userPropsJson
+    readonly property string projectId: String(source).split("/").slice(-2)[0] || ""
+    readonly property bool rainWall: projectId === "3623432618"
+    readonly property var layers: {
+        try { return JSON.parse(background.layerSettings || "{}")[projectId] || {} }
+        catch (_) { return {} }
+    }
+    readonly property string userPropsJson: {
+        let props = JSON.parse(background.userPropsJson || "{}")
+        let hidden = Array.isArray(layers.hidden) ? layers.hidden.slice() : []
+        // The original groups depend on unsupported SceneScript media callbacks.
+        if (rainWall && layers.native !== false) hidden.push(434, 446)
+        if (hidden.length) props.__kdeHiddenLayers = hidden
+        return JSON.stringify(props)
+    }
+    property bool paused: false
     property var volumeFade: Common.createVolumeFade(
         sceneItem, 
         Qt.binding(function() { return background.mute ? 0 : background.volume; }),
@@ -77,11 +91,23 @@ Item{
         background.nowBackend = 'scene';
         sceneItem.displayModeChanged();
     }
+    Loader {
+        anchors.fill: parent
+        active: sceneItem.rainWall && sceneItem.layers.native !== false
+        source: "RainPanel.qml"
+        onLoaded: {
+            item.options = Qt.binding(() => sceneItem.layers)
+            item.paused = Qt.binding(() => sceneItem.paused)
+        }
+    }
+
     function play() {
+        paused = false
         volumeFade.start();
         player.play();
     }
     function pause() {
+        paused = true
         volumeFade.stop();
         player.pause();
     }

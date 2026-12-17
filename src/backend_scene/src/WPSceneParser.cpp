@@ -1,4 +1,5 @@
 #include "WPSceneParser.hpp"
+#include <unordered_set>
 #include "WPJson.hpp"
 #include "WPSceneText.hpp"
 #include "WPUserProperties.hpp"
@@ -245,6 +246,11 @@ BlendMode ParseBlendMode(std::string_view str) {
 void ParseSpecTexName(std::string& name, const wpscene::WPMaterial& wpmat,
                       const WPShaderInfo& sinfo) {
     if (IsSpecTex(name)) {
+        if (name == "_rt_FullDepthBuffer" && sinfo.combos.contains("SOFTBLENDING")
+            && sinfo.combos.at("SOFTBLENDING") == "0") {
+            name.clear();
+            return;
+        }
         if (name == "_rt_FullFrameBuffer") {
             name = SpecTex_Default;
             if (wpmat.shader == "genericimage2" && ! exists(sinfo.combos, "BLENDMODE")) name = "";
@@ -1272,9 +1278,30 @@ std::shared_ptr<Scene> WPSceneParser::Parse(std::string_view scene_id, const std
     ParseContext context;
 
     const auto&              json_objects = json.at("objects");
+    // Hide a whole subtree, including children listed before their parent.
+    std::unordered_set<int> hidden;
+    if (auto ids = userProps.GetProperty("__kdeHiddenLayers"); ids && ids->is_array()) {
+        std::unordered_multimap<int, int> children;
+        std::vector<int> pending;
+        for (const auto& id : *ids)
+            if (id.is_number_integer()) pending.push_back(id.get<int>());
+        for (const auto& obj : json_objects)
+            if (obj.contains("parent") && obj["parent"].is_number_integer() &&
+                obj.contains("id") && obj["id"].is_number_integer())
+                children.emplace(obj["parent"].get<int>(), obj["id"].get<int>());
+        while (!pending.empty()) {
+            const int id = pending.back();
+            pending.pop_back();
+            if (!hidden.insert(id).second) continue;
+            const auto [first, last] = children.equal_range(id);
+            for (auto it = first; it != last; ++it) pending.push_back(it->second);
+        }
+    }
     std::vector<SceneObject> objects;
     objects.reserve(json_objects.size());
     for (const auto& obj : json_objects) {
+        if (obj.contains("id") && obj["id"].is_number_integer() &&
+            hidden.contains(obj["id"].get<int>())) continue;
         auto& object = objects.emplace_back(obj);
         GET_JSON_NAME_VALUE_NOWARN(obj, "id", object.id);
         GET_JSON_NAME_VALUE_NOWARN(obj, "parent", object.parent_id);

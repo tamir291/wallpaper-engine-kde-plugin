@@ -12,6 +12,7 @@ set(CMAKE_AUTOUIC ON)
 add_library(${PROJECT_NAME}
 	SHARED
 	plugin.cpp
+    TerminalMetrics.hpp
 	MouseGrabber.cpp
 	TTYSwitchMonitor.cpp
 	PluginInfo.cpp
@@ -28,7 +29,7 @@ target_link_libraries(${PROJECT_NAME}
 	PRIVATE
 	Qt::Quick
 	Qt::Qml 
-	mpvbackend
+    mpvbackend
 	wescene-renderer-qml
 	Qt::Core
 	Qt::DBus
@@ -58,3 +59,5 @@ install(FILES
     DESTINATION ${KDE_INSTALL_QMLDIR}/${QMLPLUGIN_INSTALL_URI}
 )
 
+set_target_properties(WallpaperEngineKde PROPERTIES BUILD_RPATH "$ORIGIN" INSTALL_RPATH "$ORIGIN")
+target_link_options(WallpaperEngineKde PRIVATE "-Wl,--disable-new-dtags")

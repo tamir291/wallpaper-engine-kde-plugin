@@ -22,6 +22,7 @@ Flickable {
         id: globalCfg
     }
 
+    property alias cfg_ManualPause: manualPause.checked
     property alias cfg_Fps: sliderFps.value
     property alias cfg_Volume: sliderVol.value
     property alias cfg_MpvStats: ckbox_mpvStats.checked
@@ -89,6 +90,11 @@ Flickable {
             header.icon: '../../images/cheveron-down.svg'
             header.color: Kirigami.Theme.activeBackgroundColor
 
+            OptionItem {
+                text: "Pause this screen"
+                text_color: Kirigami.Theme.textColor
+                actor: Switch { id: manualPause }
+            }
             OptionItem {
                 text: 'Pause'
                 text_color: Kirigami.Theme.textColor
@@ -261,7 +267,7 @@ Flickable {
                     wrapMode: Text.WordWrap
                     color: Kirigami.Theme.disabledTextColor
                     text: followEditor.status
-                        || qsTr("Use the saved Wallpaper Engine selection. Randomization pauses while following.")
+                        || qsTr("Follow the saved selection. Picking a wallpaper manually here turns following off for this screen.")
                 }
             }
 

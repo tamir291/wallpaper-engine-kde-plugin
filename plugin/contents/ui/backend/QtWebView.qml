@@ -1,4 +1,5 @@
 import QtQuick 2.5
+import com.github.catsout.wallpaperEngineKde 1.2 as Native
 import QtWebEngine 1.10
 import QtWebChannel 1.10
 import ".."
@@ -8,6 +9,29 @@ Item {
     id: webItem
     anchors.fill: parent
     property url source
+    Native.FileHelper { id: files }
+    readonly property bool terminal: String(source).endsWith("/431960/3639973107/index.html")
+        && files.localExists("terminal02/native.html") && files.localExists("we-native/metrics.py")
+    readonly property url terminalUrl: terminal ? Common.localFileUrl(files.localData("terminal02/native.html")) : ""
+    Loader {
+        active: webItem.terminal
+        sourceComponent: Component {
+            Native.TerminalMetrics {
+                id: metrics
+                property Timer clock: Timer {
+                    interval: 2000
+                    repeat: true
+                    triggeredOnStart: true
+                    running: webobj.loaded && !web.paused && web.url == webItem.terminalUrl
+                    onTriggered: metrics.poll()
+                }
+                onSample: data => {
+                    if (!web.paused && web.url == webItem.terminalUrl)
+                        web.runJavaScript("window.stats=" + JSON.stringify(data) + ";updatePerformanceMonitor()")
+                }
+            }
+        }
+    }
     property bool scriptsReady: false
     property bool hasLib: background.hasLib
     property int fps: background.fps
@@ -18,7 +42,7 @@ Item {
 
     function sendUserProperties() {
         if (!webobj.loaded) return;
-        const saved = Utils.parseJson(userPropsJson) || {};
+        const saved = userPropsJson ? (Utils.parseJson(userPropsJson) || {}) : {};
         const properties = {};
         for (const key of Object.keys(projectProperties)) {
             const property = projectProperties[key];
@@ -76,7 +100,7 @@ Item {
     //WebView {
         id: web
         anchors.fill: parent
-        url: webItem.scriptsReady ? webItem.source : ""
+        url: webItem.scriptsReady ? (webItem.terminal ? webItem.terminalUrl : webItem.source) : ""
         enabled: true
         audioMuted: background.mute
         activeFocusOnPress: false
@@ -122,6 +146,7 @@ Item {
             else {
                 web.visible = true;
                 web.lifecycleState = WebEngineView.LifecycleState.Active;
+                console.info("WE KDE: resumed",web.lifecycleState);
                 pauseImage.visible = false;
             }
         }
@@ -192,6 +217,7 @@ Item {
                 pauseImage.visible = true;
                 web.visible = false;
                 web.lifecycleState = WebEngineView.LifecycleState.Frozen;
+                console.info("WE KDE: frozen",web.lifecycleState);
             });
         }   
     }

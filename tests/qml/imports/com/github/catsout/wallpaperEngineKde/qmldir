@@ -1,2 +1,3 @@
 module com.github.catsout.wallpaperEngineKde
 FileHelper 1.2 FileHelper.qml
+TerminalMetrics 1.2 TerminalMetrics.qml

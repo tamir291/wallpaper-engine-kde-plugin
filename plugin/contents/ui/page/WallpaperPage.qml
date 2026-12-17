@@ -259,6 +259,7 @@ RowLayout {
                             }
                         }
                         onClicked: {
+                            if (!cfg_GlobalMode && cfg_FollowSteamUser) cfg_FollowSteamUser = "";
                             cfg_WallpaperSource = Common.packWallpaperSource(model);
                             cfg_WallpaperWorkShopId = workshopid;
                             view.currentIndex = index;

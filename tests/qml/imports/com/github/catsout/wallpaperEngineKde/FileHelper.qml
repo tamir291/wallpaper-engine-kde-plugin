@@ -2,6 +2,7 @@ import QtQuick
 
 QtObject {
     objectName: "fixtureFileHelper"
+    function localExists(path) { return false }
     property var notifications: []
     function notifySaveError(message) { notifications.push(message); }
     function readFile(path) {

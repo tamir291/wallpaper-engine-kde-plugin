@@ -1,5 +1,9 @@
 # Wallpaper Engine for KDE (Plasma 6)
 
+**[Настройка мониторов и слоёв на русском](app/README.md)**
+
+This fork of [RainyPixel's KDE plugin](https://github.com/RainyPixel/wallpaper-engine-kde-plugin) adds a Russian desktop controller, per-display layer visibility, manual pause, scene shader fixes and a clock and MPRIS panel for Rain World the Wall. After installing the plugin, run `python3 app/install.py` from the source directory to add the controller to the application menu. It requires GTK 3, PyGObject, KScreen and qdbus-qt6. Windows application wallpapers, the Windows editor and some SceneScript effects remain unsupported.
+
 A wallpaper plugin integrating [Wallpaper Engine](https://store.steampowered.com/app/431960/Wallpaper_Engine) into KDE Plasma wallpaper settings.
 
 - **Native file operations** — C++, no Python
@@ -86,7 +90,7 @@ sudo dnf install vulkan-headers plasma-workspace-devel kf6-plasma-devel \
 #### Build and Install
 ```sh
 # Download source
-git clone https://github.com/RainyPixel/wallpaper-engine-kde-plugin.git
+git clone https://github.com/tamir291/wallpaper-engine-kde-plugin.git
 cd wallpaper-engine-kde-plugin
 
 # Download submodules
@@ -122,7 +126,7 @@ and skip the tmpfs mount there. Your home directory is shared with the container
 layer the RPM from the host.
 
 ```sh
-git clone https://github.com/RainyPixel/wallpaper-engine-kde-plugin.git
+git clone https://github.com/tamir291/wallpaper-engine-kde-plugin.git
 cd wallpaper-engine-kde-plugin
 
 # Install build dependencies from spec
