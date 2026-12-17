@@ -1,4 +1,5 @@
 import QtQuick
+import "js/rotation.mjs" as Rotation
 import com.github.catsout.wallpaperEngineKde
 import QtQuick.Window
 import org.kde.plasma.core as PlasmaCore
@@ -328,7 +329,8 @@ Rectangle {
     Timer {
         id: randomizeTimer
         running: background.randomizeWallpaper
-        interval: background.switchTimer * 1000 * 60
+            && (!background.noRandomWhilePaused || background.ok)
+        interval: Math.max(1, Math.min(35791, background.switchTimer)) * 60000
         repeat: true
         onTriggered: {
             if(!background.randomizeWallpaper) return;
@@ -336,10 +338,14 @@ Rectangle {
             // in Global Mode only the primary screen picks; the choice is
             // shared via the global config so all screens apply the same one
             if(globalCfg.enabled && !syncBus.isPrimary) return;
-            if(wpListModel.model.count === 0) return;
-
-            const i = Math.floor(Math.random() * wpListModel.model.count);
-            const model = wpListModel.model.get(i);
+            const catalog = [];
+            for (let i = 0; i < wpListModel.model.count; ++i)
+                catalog.push(wpListModel.model.get(i));
+            const encoded = globalCfg.enabled ? "{}" : wallpaper.configuration.RotationPlaylist;
+            const model = Rotation.nextItem(catalog,
+                encoded,
+                background.workshopid, Math.random, wpListModel.allProjects);
+            if (!model || model.workshopid === background.workshopid) return;
             const source = Common.packWallpaperSource(model);
             if(globalCfg.enabled)
                 globalCfg.setBatch({ "WallpaperSource": source, "WallpaperWorkShopId": model.workshopid });

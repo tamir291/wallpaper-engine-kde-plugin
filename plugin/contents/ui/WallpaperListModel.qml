@@ -38,6 +38,7 @@ Item {
     }
 
     property int countNoFilter: 0
+    readonly property var allProjects: folderWorker.model
 
     property var playlists: {}
     property var folderModels: []

@@ -8,7 +8,7 @@ from catalog import DATA
 def install():
     folder = DATA / "we-native/controller"
     folder.mkdir(parents=True, exist_ok=True)
-    for name in ("control.py", "catalog.py"):
+    for name in ("control.py", "catalog.py", "playlist.py"):
         shutil.copyfile(Path(__file__).with_name(name), folder / name)
     apps = DATA / "applications"
     apps.mkdir(parents=True, exist_ok=True)

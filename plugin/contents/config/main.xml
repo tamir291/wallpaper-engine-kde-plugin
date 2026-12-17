@@ -72,6 +72,7 @@
       <label>Mute audio</label>
       <default>true</default>
     </entry>
+    <entry name="RotationPlaylist" type="String"><default>{}</default></entry>
     <entry name="RandomizeWallpaper" type="Bool">
       <label>Randomize every X minutes</label>
       <default>false</default>

@@ -7,6 +7,7 @@ import gi
 
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GdkPixbuf, GLib, Pango, GObject
+from playlist import Playlist
 from catalog import folders, read_projects, objects, PLUGIN, RAIN
 
 
@@ -159,6 +160,8 @@ class Panel(Gtk.Window):
         body.pack_end(foot, False, False, 0)
         self.status = label("")
         foot.pack_start(self.status, True, True, 0)
+        self.playlist_button = button("Плейлист", self.edit_playlist)
+        foot.add(self.playlist_button)
         foot.add(button("Параметры KDE", self.advanced))
         self.apply = button("Применить", self.commit)
         self.apply.get_style_context().add_class("suggested-action")
@@ -175,6 +178,41 @@ class Panel(Gtk.Window):
         if target not in monitors():
             raise ValueError("Мониторы изменились. Откройте приложение заново.")
         return target[0]
+
+    def edit_playlist(self):
+        try:
+            i = self.target()
+            cfg = config(i)
+            if cfg.get("GlobalMode") == "true" or cfg.get("wallpaperPlugin") != PLUGIN:
+                raise ValueError(
+                    "Сначала выберите раздельные настройки Wallpaper Engine в KDE"
+                )
+            if "RotationPlaylist" not in cfg:
+                raise ValueError("Обновите плагин и перезапустите Plasma")
+            dialog = Playlist(
+                self,
+                self.outputs[self.screens.get_active()][1],
+                cfg,
+                self.projects,
+                self.dirs,
+            )
+            try:
+                if dialog.run() != Gtk.ResponseType.OK:
+                    return
+                values = dialog.values()
+            finally:
+                dialog.destroy()
+            if self.target() != i:
+                raise ValueError("Монитор изменился")
+            save(i, values)
+            self.reload()
+            self.message(
+                "Плейлист сохранён"
+                if values["RandomizeWallpaper"]
+                else "Смена выключена"
+            )
+        except Exception as e:
+            self.message(str(e))
 
     def advanced(self):
         try:
@@ -210,6 +248,7 @@ class Panel(Gtk.Window):
 
     def reload(self):
         self.apply.set_sensitive(False)
+        self.playlist_button.set_sensitive(False)
         self.current = None
         for c in self.grid.get_children():
             self.grid.remove(c)
@@ -222,7 +261,14 @@ class Panel(Gtk.Window):
                 raise ValueError("Повреждены настройки слоёв")
             self.search.set_text("")
             active = None
-            projects = list(read_projects(folders([self.cfg.get("SteamLibraryPath")])))
+            self.dirs = list(folders([self.cfg.get("SteamLibraryPath")]))
+            self.projects = projects = list(read_projects(self.dirs))
+            self.playlist_button.set_sensitive(True)
+            self.playlist_button.set_label(
+                "Плейлист  •"
+                if self.cfg.get("RandomizeWallpaper") == "true"
+                else "Плейлист"
+            )
             projects.sort(key=lambda p: (not p["id"].isdigit(), p["title"].casefold()))
             for p in projects:
                 child = Gtk.FlowBoxChild()
@@ -422,6 +468,11 @@ class Panel(Gtk.Window):
             i = self.target()
             save(i, values)
             self.cfg = config(i)
+            self.playlist_button.set_label(
+                "Плейлист  •"
+                if self.cfg.get("RandomizeWallpaper") == "true"
+                else "Плейлист"
+            )
             if hasattr(self, "follow") and not self.cfg.get("FollowSteamUser"):
                 self.follow.set_sensitive(False)
             self.message(
